@@ -22,6 +22,8 @@ _Last update: 2026-12-06_
       3 bugs the mock could not show: late-bound no-arg COM methods appear as properties; `Add2(..., Solve=True)`
       returns -1; `thickness` is a reserved equation name (→ `mc_thickness`). Fake COM now mimics these.
 - [x] SVG previews of the examples (`docs/media/`, `examples/render_previews.py`).
+- [x] Published to https://github.com/Asil2004/MasterCAD-AI. CI is green on Ubuntu + Windows (py3.10/3.12) after
+      fixing a Linux-only bug: MockProvider called Path.is_file() on long JSON text ("File name too long").
 - [x] README (EN + UZ), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, CI, docs, GOOD_FIRST_ISSUES.
 
 ## In progress / next
