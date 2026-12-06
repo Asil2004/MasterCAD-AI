@@ -49,3 +49,12 @@ def test_convert_image_with_mock(tmp_path, monkeypatch, plate_json):
     out = tmp_path / "plate.step"
     assert main(["convert", str(img), "--provider", "mock", "-o", str(out)]) == 0
     assert out.is_file()
+
+
+def test_parse_layer_filter(examples, tmp_path, capsys):
+    # NOTES holds only texts -> no profile; OUTLINE holds the part
+    from mastercad.parsers.dxf import DXFParseError
+
+    with pytest.raises(DXFParseError):
+        main(["parse", str(examples / "flange.dxf"), "--layer", "NOTES"])
+    assert main(["parse", str(examples / "flange.dxf"), "--layer", "OUTLINE"]) == 0

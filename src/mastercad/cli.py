@@ -20,6 +20,7 @@ def _parser() -> argparse.ArgumentParser:
                    help="output file(s); format from extension (.step, .stl, .brep, .sldprt). Repeatable.")
     c.add_argument("--backend", default="cadquery", choices=["cadquery", "solidworks"])
     c.add_argument("--thickness", type=float, help="extrusion depth (mm) when the DXF has no THICKNESS=…")
+    c.add_argument("--layer", help="DXF: use only entities on this layer (e.g. one view)")
     c.add_argument("--provider", help="LLM for PDF/images: gemini, claude, mock (default from .env)")
     c.add_argument("--model", help="LLM model name override")
     c.add_argument("--attempts", type=int, default=3, help="max LLM repair attempts (default 3)")
@@ -29,6 +30,7 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("input")
     s.add_argument("-o", "--output", help="JSON file (default: stdout)")
     s.add_argument("--thickness", type=float)
+    s.add_argument("--layer")
 
     sub.add_parser("schema", help="print the JSON Schema of the intermediate model")
     return p
@@ -44,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "parse":
         from mastercad.parsers.dxf import parse_dxf
 
-        part = parse_dxf(args.input, thickness=args.thickness)
+        part = parse_dxf(args.input, thickness=args.thickness, layer=args.layer)
         text = part.to_json()
         if args.output:
             Path(args.output).write_text(text, encoding="utf-8")
@@ -70,7 +72,7 @@ def _convert(args) -> int:
         provider = get_provider(args.provider, model=args.model)
     backend = get_backend(args.backend)
     agent = DrawingAgent(backend, provider=provider, max_attempts=args.attempts, thickness=args.thickness,
-                         log=print)
+                         layer=args.layer, log=print)
     run = agent.run(src)
     if args.ir_out and run.part is not None:
         Path(args.ir_out).parent.mkdir(parents=True, exist_ok=True)

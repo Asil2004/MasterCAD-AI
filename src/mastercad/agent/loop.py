@@ -27,11 +27,13 @@ def _rank(res: BuildResult) -> tuple:
 
 class DrawingAgent:
     def __init__(self, backend: Backend, provider: LLMProvider | None = None, max_attempts: int = 3,
-                 thickness: float | None = None, log: Callable[[str], None] | None = None) -> None:
+                 thickness: float | None = None, layer: str | None = None,
+                 log: Callable[[str], None] | None = None) -> None:
         self.backend = backend
         self.provider = provider
         self.max_attempts = max(1, max_attempts)
         self.thickness = thickness
+        self.layer = layer
         self._log = log or (lambda m: None)
 
     def run(self, drawing: str | Path) -> AgentRun:
@@ -40,7 +42,7 @@ class DrawingAgent:
         if suffix == ".dxf":
             from mastercad.parsers.dxf import parse_dxf
 
-            part = parse_dxf(path, thickness=self.thickness)
+            part = parse_dxf(path, thickness=self.thickness, layer=self.layer)
             return self._deterministic(part, "parsed DXF without LLM")
         if suffix == ".json":
             return self._deterministic(Part.from_json(path.read_text(encoding="utf-8")), "loaded IR JSON")
