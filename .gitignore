@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets — never commit
+.env
+*.key
+
+# CAD scratch
+~$*
+*.SLDPRT.bak
+output/
+!examples/output/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

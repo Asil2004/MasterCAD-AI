@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mastercad-ai"
+version = "0.1.0"
+description = "Turn 2D engineering drawings (DXF, PDF, images) into parametric 3D CAD models — CadQuery or SolidWorks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Asilbek" }]
+keywords = ["cad", "dxf", "step", "cadquery", "solidworks", "llm", "engineering-drawing", "3d"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Manufacturing",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = [
+  "ezdxf>=1.1",
+  "pydantic>=2.5",
+]
+
+[project.optional-dependencies]
+cadquery = ["cadquery>=2.4"]
+gemini = ["google-genai>=1.0"]
+claude = ["anthropic>=0.40"]
+solidworks = ["pywin32>=306; sys_platform == 'win32'"]
+all = ["mastercad-ai[cadquery,gemini,claude,solidworks]"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+mastercad = "mastercad.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OWNER/mastercad-ai"
+Issues = "https://github.com/OWNER/mastercad-ai/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mastercad"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "tests/", "examples/", "docs/", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "BLE"]
+ignore = ["UP007", "B905"]
