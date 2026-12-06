@@ -120,3 +120,10 @@ def test_mock_provider_from_env(monkeypatch, tmp_path, plate_json):
     monkeypatch.setenv("MASTERCAD_MOCK_RESPONSE", "")
     with pytest.raises(RuntimeError):
         MockProvider().generate("x")
+
+
+def test_mock_response_long_json_is_not_a_path(monkeypatch, plate_json):
+    monkeypatch.setenv("MASTERCAD_MOCK_RESPONSE", plate_json * 20)  # longer than any file-name limit
+    assert MockProvider().responses[0].startswith("{")
+    monkeypatch.setenv("MASTERCAD_MOCK_RESPONSE", "x" * 5000)
+    assert MockProvider().responses == ["x" * 5000]

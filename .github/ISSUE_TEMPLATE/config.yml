@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/Asil2004/mastercad-ai/security/advisories/new
+    url: https://github.com/Asil2004/MasterCAD-AI/security/advisories/new
     about: Please report security problems privately.

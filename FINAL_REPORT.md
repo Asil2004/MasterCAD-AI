@@ -59,7 +59,7 @@ Uchalasi ham tuzatildi va soxta COM obyektga qo'shildi, endi CI ularni nazorat q
   * SolidWorks'da global o'zgaruvchilar va o'lchamga bog'lovchi tenglama yaratiladi va to'g'ri qiymat beradi.
   * Lekin o'zgaruvchini **API orqali** o'zgartirganda model qayta qurilmadi.
   * Keyingi qadam: SolidWorks UI'dagi Equations oynasida qo'lda sinash.
-* **Demo GIF:** `docs/media/demo.gif` — joyi tayyor, o'zi hali yo'q.
+* **Demo GIF:** tayyor (`docs/media/demo.gif`).
 * **Vision LLM bilan haqiqiy skanerlangan chizma** sinalmadi. Sabab: sizning API kalitingizdan foydalanmaslik
   qoidasi. Bu yo'l mock provayder bilan to'liq test qilingan.
 * **Roadmap (planned):**

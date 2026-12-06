@@ -5,8 +5,8 @@ Thanks for helping! Every contribution counts — bug reports, example drawings,
 ## Getting started
 
 ```bash
-git clone https://github.com/Asil2004/mastercad-ai
-cd mastercad-ai
+git clone https://github.com/Asil2004/MasterCAD-AI
+cd MasterCAD-AI
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[cadquery,dev]"

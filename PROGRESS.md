@@ -26,7 +26,7 @@ _Last update: 2026-12-06_
 
 ## In progress / next
 
-- [ ] Demo GIF (`docs/media/demo.gif`).
+- [x] Demo GIF and social preview (`examples/make_demo_media.py`).
 - [ ] First vision-LLM run on a real scanned drawing with a real API key (not possible here without spending the
       owner's key; covered by mock tests).
 

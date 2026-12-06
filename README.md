@@ -2,7 +2,7 @@
 
 **Turn 2D engineering drawings into parametric 3D CAD models.**
 
-[![CI](https://github.com/Asil2004/mastercad-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Asil2004/mastercad-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/Asil2004/MasterCAD-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/Asil2004/MasterCAD-AI/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
@@ -16,7 +16,7 @@ global variables).
 mastercad convert examples/flange.dxf --backend cadquery -o flange.step
 ```
 
-> 🎬 **Demo GIF:** _coming soon_ (`docs/media/demo.gif`)
+![MasterCAD AI demo: DXF drawings converted to 3D solids](docs/media/demo.gif)
 
 ## Why
 
@@ -46,8 +46,8 @@ editable instead of producing a dead mesh.
 > The package is not on PyPI yet — until the first release, install from source.
 
 ```bash
-git clone https://github.com/Asil2004/mastercad-ai
-cd mastercad-ai
+git clone https://github.com/Asil2004/MasterCAD-AI
+cd MasterCAD-AI
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[cadquery,dev]"
@@ -104,7 +104,8 @@ backend.export("shaft.step")
 | <img src="docs/media/mounting_plate.svg" width="160" alt="mounting_plate"> | [`mounting_plate.dxf`](examples/mounting_plate.dxf) | separate LINE/ARC corners, window, side view ignored | [`mounting_plate.step`](examples/output/mounting_plate.step) — 83 158.1 mm³ |
 
 The test-suite checks these volumes against hand calculations. Regenerate the drawings with
-`python examples/make_examples.py` and the previews with `python examples/render_previews.py`. How DXF files are interpreted: [docs/dxf-conventions.md](docs/dxf-conventions.md).
+`python examples/make_examples.py`, the previews with `python examples/render_previews.py` and the demo GIF with
+`python examples/make_demo_media.py`. How DXF files are interpreted: [docs/dxf-conventions.md](docs/dxf-conventions.md).
 
 ## Architecture
 

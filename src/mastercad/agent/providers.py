@@ -106,6 +106,13 @@ class ClaudeProvider(LLMProvider):
         return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
 
 
+def _is_file(text: str) -> bool:
+    try:
+        return Path(text).is_file()
+    except (OSError, ValueError):  # e.g. "File name too long" on Linux
+        return False
+
+
 class MockProvider(LLMProvider):
     """Offline provider for tests and demos: returns queued answers (or one fixed answer)."""
 
@@ -114,7 +121,7 @@ class MockProvider(LLMProvider):
     def __init__(self, responses: list[str] | str | dict | None = None) -> None:
         if responses is None:
             responses = os.environ.get("MASTERCAD_MOCK_RESPONSE", "")
-            if responses and Path(responses).is_file():
+            if responses and not responses.lstrip().startswith(("{", "[")) and _is_file(responses):
                 responses = Path(responses).read_text(encoding="utf-8")
         if isinstance(responses, dict):
             responses = json.dumps(responses)
