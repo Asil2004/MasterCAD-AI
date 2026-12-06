@@ -30,9 +30,9 @@ profile (common in section drawings of bushings).
 **Area:** `parsers/dxf.py` · **Done when:** `ТОЛЩИНА=12`, `S=12` and `QALINLIK=12` are recognised as thickness;
 table of aliases documented in `docs/dxf-conventions.md`.
 
-### 7. Render preview PNGs for the examples
-**Area:** `examples/`, docs · **Done when:** a script exports an isometric PNG per example (e.g. CadQuery SVG export
-converted to PNG), and the README examples table shows thumbnails.
+### 7. Type-check the package with mypy in CI
+**Area:** `pyproject.toml`, `.github/workflows/ci.yml` · **Done when:** a `py.typed` marker is shipped, `mypy src`
+passes (fix or annotate what it finds) and a CI job runs it.
 
 ### 8. `--units inch` output option
 **Area:** `backends/cadquery_backend.py`, `cli.py` · **Done when:** STEP/STL can be written in inches;
