@@ -37,8 +37,18 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgl1 libglu1-mesa
       - run: pip install -e ".[cadquery,dev]"
+      - name: Check that CadQuery imports
+        run: python -c "import cadquery; print('cadquery', cadquery.__version__)"
       # SolidWorks is mocked (tests/fake_solidworks.py) and LLMs use MockProvider: no licence or key needed.
-      - run: pytest -v
+      - name: pytest
+        shell: bash
+        run: |
+          set -o pipefail
+          pytest -v -rf 2>&1 | tee pytest.log || {
+            { echo '### pytest failures'; echo '```'; tail -n 60 pytest.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(FAILED|ERROR)' pytest.log | head -20 | sed 's/^/::error::/'
+            exit 1
+          }
 
   core-only:
     # The package must import and the non-CAD tests must pass without CadQuery installed.
