@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you run, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command or code
+      render: bash
+      placeholder: mastercad convert part.dxf -o part.step
+  - type: textarea
+    id: output
+    attributes:
+      label: Output / traceback
+      render: text
+  - type: input
+    id: drawing
+    attributes:
+      label: Drawing
+      description: Attach the DXF (or a minimal one that reproduces the problem) if you can share it.
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "mastercad-ai 0.1.0, Python 3.12, Windows 11, CadQuery 2.8 / SolidWorks 2024"
+    validations:
+      required: true
