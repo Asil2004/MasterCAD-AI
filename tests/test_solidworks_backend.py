@@ -32,8 +32,9 @@ def test_plate_calls(plate_json):
 def test_parameters_become_equations(plate_json):
     app, _, _ = build(Part.from_json(plate_json))
     eqs = app.doc.eq.equations
-    assert '"thickness" = 10' in eqs
-    assert '"D1@FeatureExtrusion31" = "thickness"' in eqs
+    assert '"mc_thickness" = 10' in eqs  # "thickness" is reserved in SolidWorks equations
+    assert '"hole_r" = 5' in eqs
+    assert '"D1@FeatureExtrusion31" = "mc_thickness"' in eqs
 
 
 def test_flange_uses_front_plane_and_symmetric_cut(examples):

@@ -9,8 +9,8 @@
 
 MasterCAD AI reads a drawing — a **DXF** file, or a **PDF / image** read by a vision LLM — turns it into a small,
 CAD-independent intermediate model (sketches, features, named dimensions) and builds a solid in
-**CadQuery** (any OS, exports STEP/STL) or **SolidWorks** (Windows, through the COM API, keeping the dimensions as
-parameters).
+**CadQuery** (any OS, exports STEP/STL) or **SolidWorks** (Windows, through the COM API, writing the dimensions as
+global variables).
 
 ```bash
 mastercad convert examples/flange.dxf --backend cadquery -o flange.step
@@ -33,7 +33,8 @@ editable instead of producing a dead mesh.
 | Turned parts: half profile + axis line → revolve | ✅ works |
 | `NAME=value` texts in the DXF → named parameters | ✅ works |
 | CadQuery backend → STEP / STL / BREP | ✅ works, tested in CI |
-| SolidWorks backend (COM): sketches, extrude, cut, revolve, global variables + equations | ⚠️ implemented and unit-tested with a mock; not yet verified on a real SolidWorks install |
+| SolidWorks backend (COM): sketches, extrude, cut, revolve | ✅ verified on SolidWorks 2025 (all 4 examples, volumes identical to CadQuery); mock-tested in CI |
+| SolidWorks global variables + equations linked to feature dimensions | ⚠️ written and linked; driving the model by editing a variable is not verified yet |
 | PDF / PNG / JPG via a vision LLM (Gemini or Claude) with a validate → build → repair loop | ⚠️ implemented and tested with a mock provider; accuracy depends on the model and the drawing |
 | Reading DIMENSION entities as parameters | 🗓 planned |
 | Blind pockets, fillets, chamfers, threads, patterns in the IR | 🗓 planned |
@@ -77,7 +78,7 @@ mastercad convert bracket.json -o bracket.step -o bracket.stl
 cp .env.example .env
 mastercad convert drawing.pdf --provider gemini -o part.step
 
-# 4. Build in SolidWorks (Windows) and keep the dimensions as parameters
+# 4. Build in SolidWorks (Windows); dimensions become global variables
 mastercad convert examples/flange.dxf --backend solidworks -o flange.SLDPRT
 ```
 
@@ -95,15 +96,15 @@ backend.export("shaft.step")
 
 ## Examples
 
-| Drawing | What it shows | Result |
-|---|---|---|
-| [`flange.dxf`](examples/flange.dxf) | circles, bore, 6 bolt holes, `THICKNESS=12` | [`flange.step`](examples/output/flange.step) — 113 794.8 mm³ |
-| [`bracket.dxf`](examples/bracket.dxf) | polyline with bulge arcs, slot built from lines + arcs | [`bracket.step`](examples/output/bracket.step) — 44 067.1 mm³ |
-| [`shaft.dxf`](examples/shaft.dxf) | stepped shaft, chamfers, axis on the `AXIS` layer → revolve | [`shaft.step`](examples/output/shaft.step) — 128 132.0 mm³ |
-| [`mounting_plate.dxf`](examples/mounting_plate.dxf) | separate LINE/ARC corners, window, side view ignored | [`mounting_plate.step`](examples/output/mounting_plate.step) — 83 158.1 mm³ |
+| Preview | Drawing | What it shows | Result |
+|---|---|---|---|
+| <img src="docs/media/flange.svg" width="160" alt="flange"> | [`flange.dxf`](examples/flange.dxf) | circles, bore, 6 bolt holes, `THICKNESS=12` | [`flange.step`](examples/output/flange.step) — 113 794.8 mm³ |
+| <img src="docs/media/bracket.svg" width="160" alt="bracket"> | [`bracket.dxf`](examples/bracket.dxf) | polyline with bulge arcs, slot built from lines + arcs | [`bracket.step`](examples/output/bracket.step) — 44 067.1 mm³ |
+| <img src="docs/media/shaft.svg" width="160" alt="shaft"> | [`shaft.dxf`](examples/shaft.dxf) | stepped shaft, chamfers, axis on the `AXIS` layer → revolve | [`shaft.step`](examples/output/shaft.step) — 128 132.0 mm³ |
+| <img src="docs/media/mounting_plate.svg" width="160" alt="mounting_plate"> | [`mounting_plate.dxf`](examples/mounting_plate.dxf) | separate LINE/ARC corners, window, side view ignored | [`mounting_plate.step`](examples/output/mounting_plate.step) — 83 158.1 mm³ |
 
 The test-suite checks these volumes against hand calculations. Regenerate the drawings with
-`python examples/make_examples.py`. How DXF files are interpreted: [docs/dxf-conventions.md](docs/dxf-conventions.md).
+`python examples/make_examples.py` and the previews with `python examples/render_previews.py`. How DXF files are interpreted: [docs/dxf-conventions.md](docs/dxf-conventions.md).
 
 ## Architecture
 
@@ -137,7 +138,8 @@ flowchart LR
 
 - [x] IR schema v1, DXF parser, CadQuery backend, CLI, CI
 - [x] SolidWorks COM backend (mock-tested), Gemini / Claude providers, repair loop
-- [ ] Verify the SolidWorks backend on several SolidWorks versions and templates
+- [x] Verify the SolidWorks backend on SolidWorks 2025
+- [ ] Verify on more SolidWorks versions / non-standard templates; make variable edits drive the model
 - [ ] DIMENSION entities → named parameters; tolerances in the IR
 - [ ] Blind pockets, fillets, chamfers, hole / thread features, linear and circular patterns
 - [ ] Multi-view DXF (thickness from the side view)

@@ -5,7 +5,9 @@ Safety: the backend never closes documents it did not create and never kills Sol
 
 Mapping:
   * IR planes XY / XZ / YZ → the first three reference planes of the part template
-    (Front / Top / Right in the standard template). Non-standard templates may orient differently.
+    (Front / Top / Right in the standard template). Non-standard templates may orient differently
+    (e.g. a template whose Front Plane normal is model X gives the same solid, rotated).
+  * Verified on SolidWorks 2025 (revision 33.5) with the four example drawings.
   * Sketch entities → ``CreateLine`` / ``CreateArc`` / ``CreateCircleByRadius`` (metres).
   * extrude add → ``FeatureExtrusion3``; extrude cut → ``FeatureCut4``; revolve → ``FeatureRevolve2``
     with a sketch centre line as the axis.
@@ -29,6 +31,18 @@ REF_PLANE_FLIP = 256  # swRefPlaneReferenceConstraint_OptionFlip
 SAVE_SILENT = 1
 
 
+def _call0(obj, name: str):
+    """Call a no-argument COM method. With late binding (win32com dynamic dispatch) such methods are often
+    exposed as properties, so ``obj.FirstFeature()`` fails with "Member not found"; support both forms."""
+    attr = getattr(obj, name)
+    if not callable(attr):
+        return attr
+    try:
+        return attr()
+    except Exception:  # noqa: BLE001 - a returned COM object is "callable" but has no default member
+        return attr
+
+
 def connect_solidworks():  # pragma: no cover - needs Windows + SolidWorks
     try:
         import win32com.client
@@ -49,6 +63,7 @@ class SolidWorksBackend(Backend):
         self._app = app
         self.doc = None
         self._planes: dict[str, object] = {}
+        self.global_variables: dict[str, str] = {}
 
     @property
     def app(self):
@@ -64,12 +79,12 @@ class SolidWorksBackend(Backend):
             raise RuntimeError("SolidWorks could not create a new part (check the default part template)")
         self.doc = doc
         self._planes = {}
-        feat = doc.FirstFeature()
+        feat = _call0(doc, "FirstFeature")
         found = []
         while feat is not None and len(found) < 3:
-            if feat.GetTypeName2() == "RefPlane":
+            if _call0(feat, "GetTypeName2") == "RefPlane":
                 found.append(feat)
-            feat = feat.GetNextFeature()
+            feat = _call0(feat, "GetNextFeature")
         if len(found) < 3:
             raise RuntimeError("template does not have three default reference planes")
         self._planes = dict(zip(("XY", "XZ", "YZ"), found))
@@ -139,11 +154,22 @@ class SolidWorksBackend(Backend):
         if not part.parameters:
             return errors
         try:
-            eqm = self.doc.GetEquationMgr()
+            eqm = _call0(self.doc, "GetEquationMgr")
+            # Verified on SolidWorks 2025 (rev 33): Add2(..., Solve=True) returns -1 and adds nothing, so solve
+            # later; some names (e.g. "thickness") are reserved in equations — those get an "mc_" prefix.
+            names: dict[str, str] = {}
             for name, value in part.parameters.items():
-                eqm.Add2(-1, f'"{name}" = {value:g}', True)
+                for cand in (name, f"mc_{name}"):
+                    if eqm.Add2(-1, f'"{cand}" = {value:g}', False) >= 0:
+                        names[name] = cand
+                        break
+                else:
+                    errors.append(FeatureError("parameters", f"global variable {name!r} rejected by SolidWorks"))
             for dim, name in links:
-                eqm.Add2(-1, f'"{dim}" = "{name}"', True)
+                if name in names and eqm.Add2(-1, f'"{dim}" = "{names[name]}"', False) < 0:
+                    errors.append(FeatureError("parameters", f"could not link {dim} to {names[name]!r}"))
+            _call0(eqm, "EvaluateAll")
+            self.global_variables = names
         except Exception as exc:  # noqa: BLE001
             errors.append(FeatureError("parameters", f"equations not written: {exc}"))
         return errors
@@ -180,7 +206,7 @@ class SolidWorksBackend(Backend):
 
     def _measure(self):
         try:
-            mp = self.doc.Extension.CreateMassProperty()
+            mp = _call0(self.doc.Extension, "CreateMassProperty")
             vol = float(mp.Volume) * 1e9
         except Exception:  # noqa: BLE001
             vol = 0.0

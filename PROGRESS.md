@@ -18,15 +18,25 @@ _Last update: 2026-12-06_
 - [x] 4 example drawings → STEP / STL / IR JSON in `examples/output/` (volumes match hand calculations).
 - [x] Tests: 64 passing (49 pass + 3 skip without CadQuery); ruff clean.
 - [x] Package build: wheel + sdist pass `twine check`.
+- [x] Real SolidWorks 2025 (rev 33.5) run: all 4 examples build, volumes identical to CadQuery. Found and fixed
+      3 bugs the mock could not show: late-bound no-arg COM methods appear as properties; `Add2(..., Solve=True)`
+      returns -1; `thickness` is a reserved equation name (→ `mc_thickness`). Fake COM now mimics these.
+- [x] SVG previews of the examples (`docs/media/`, `examples/render_previews.py`).
 - [x] README (EN + UZ), CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates, CI, docs, GOOD_FIRST_ISSUES.
 
 ## In progress / next
 
-- [ ] Verification of the SolidWorks backend on real SolidWorks (see FINAL_REPORT.md for the result).
 - [ ] Demo GIF (`docs/media/demo.gif`).
 - [ ] First vision-LLM run on a real scanned drawing with a real API key (not possible here without spending the
       owner's key; covered by mock tests).
 
 ## Unresolved (Hal bo'lmagan)
 
-_(nothing yet)_
+1. **SolidWorks: editing a global variable does not drive the model (via API).** Variables and the link
+   equation `"D1@Boss-Extrude1" = "mc_thickness"` are created and evaluate to the right value right after the build.
+   When the variable was changed through the API (delete + re-add of equation 0, then `EvaluateAll` and rebuild), the
+   link evaluated to 0 and the volume did not change. Tried: `SetEquation` (not exposed late-bound), delete+add,
+   `ForceRebuild3`/`EvaluateAll`. Next step: test in the SolidWorks UI (Equations dialog) and with early-bound
+   (makepy) `IEquationMgr.Equation` setter.
+2. SolidWorks bounding box axes differ from CadQuery on this machine's part template (its "Front Plane" normal is
+   model X). Geometry and volume are identical; only the orientation differs. Documented in the backend docstring.

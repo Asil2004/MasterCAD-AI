@@ -85,8 +85,13 @@ class FakeEquationMgr(Recorder):
         self.equations = []
 
     def Add2(self, index, text, solve):
+        if solve or text.startswith('"thickness"'):  # mimic real SolidWorks (rev 33) behaviour
+            return -1
         self.equations.append(text)
         return len(self.equations) - 1
+
+    def EvaluateAll(self):
+        return 0
 
 
 class FakeMassProperty:

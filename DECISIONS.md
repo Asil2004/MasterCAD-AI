@@ -54,3 +54,13 @@ Linux. Real-SolidWorks behaviour is marked as "requires manual verification".
 
 ## D10. `src/` layout, hatchling build, MIT licence, ruff + pytest
 Standard, low-maintenance choices that new contributors already know.
+
+## D11. Verify on real SolidWorks, and teach the fake COM object what it taught us
+The mock let the backend logic be tested anywhere, but the first real run failed immediately (late-bound
+no-argument methods are properties). Each real-world behaviour found (property-style methods, `Add2` solve flag,
+reserved equation names such as `thickness`) was fixed in the backend **and** reproduced in
+`tests/fake_solidworks.py`, so CI guards against regressions without a licence.
+
+## D12. Reserved SolidWorks equation names get an `mc_` prefix
+SolidWorks rejects some global-variable names (verified: `thickness`). Rather than renaming IR parameters,
+the backend retries with `mc_<name>` and exposes the mapping in `SolidWorksBackend.global_variables`.
