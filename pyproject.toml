@@ -41,8 +41,8 @@ dev = ["pytest>=8", "ruff>=0.6"]
 mastercad = "mastercad.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/mastercad-ai"
-Issues = "https://github.com/OWNER/mastercad-ai/issues"
+Homepage = "https://github.com/Asil2004/mastercad-ai"
+Issues = "https://github.com/Asil2004/mastercad-ai/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mastercad"]

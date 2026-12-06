@@ -2,7 +2,7 @@
 
 **Turn 2D engineering drawings into parametric 3D CAD models.**
 
-[![CI](https://github.com/OWNER/mastercad-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/mastercad-ai/actions/workflows/ci.yml)
+[![CI](https://github.com/Asil2004/mastercad-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Asil2004/mastercad-ai/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
@@ -46,7 +46,7 @@ editable instead of producing a dead mesh.
 > The package is not on PyPI yet — until the first release, install from source.
 
 ```bash
-git clone https://github.com/OWNER/mastercad-ai
+git clone https://github.com/Asil2004/mastercad-ai
 cd mastercad-ai
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate

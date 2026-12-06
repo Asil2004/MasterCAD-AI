@@ -5,7 +5,7 @@ Thanks for helping! Every contribution counts — bug reports, example drawings,
 ## Getting started
 
 ```bash
-git clone https://github.com/OWNER/mastercad-ai
+git clone https://github.com/Asil2004/mastercad-ai
 cd mastercad-ai
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
