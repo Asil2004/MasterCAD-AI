@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "name": "flange",
+  "units": "mm",
+  "material": null,
+  "parameters": {
+    "thickness": 12.0
+  },
+  "features": [
+    {
+      "type": "extrude",
+      "id": "base",
+      "operation": "add",
+      "sketch": {
+        "plane": "XY",
+        "offset": 0.0,
+        "loops": [
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  0.0,
+                  0.0
+                ],
+                "radius": 60.0
+              }
+            ]
+          }
+        ],
+        "constraints": []
+      },
+      "distance": "$thickness",
+      "direction": "normal"
+    },
+    {
+      "type": "extrude",
+      "id": "cutouts",
+      "operation": "cut",
+      "sketch": {
+        "plane": "XY",
+        "offset": 0.0,
+        "loops": [
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  0.0,
+                  0.0
+                ],
+                "radius": 20.0
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  -22.50000000000002,
+                  -38.97114317029973
+                ],
+                "radius": 5.5
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  22.500000000000004,
+                  -38.97114317029974
+                ],
+                "radius": 5.5
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  -22.49999999999999,
+                  38.97114317029974
+                ],
+                "radius": 5.5
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  22.500000000000004,
+                  38.97114317029974
+                ],
+                "radius": 5.5
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  -45.0,
+                  5.5109105961630896e-15
+                ],
+                "radius": 5.5
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  45.0,
+                  0.0
+                ],
+                "radius": 5.5
+              }
+            ]
+          }
+        ],
+        "constraints": []
+      },
+      "distance": "through",
+      "direction": "symmetric"
+    }
+  ],
+  "source": "dxf:flange.dxf",
+  "notes": []
+}

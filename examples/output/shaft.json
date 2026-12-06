@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "name": "shaft",
+  "units": "mm",
+  "material": null,
+  "parameters": {},
+  "features": [
+    {
+      "type": "revolve",
+      "id": "revolve",
+      "operation": "add",
+      "sketch": {
+        "plane": "XY",
+        "offset": 0.0,
+        "loops": [
+          {
+            "entities": [
+              {
+                "type": "line",
+                "start": [
+                  0.0,
+                  0.0
+                ],
+                "end": [
+                  0.0,
+                  14.0
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  0.0,
+                  14.0
+                ],
+                "end": [
+                  1.0,
+                  15.0
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  1.0,
+                  15.0
+                ],
+                "end": [
+                  40.0,
+                  15.0
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  40.0,
+                  15.0
+                ],
+                "end": [
+                  40.0,
+                  20.0
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  40.0,
+                  20.0
+                ],
+                "end": [
+                  100.0,
+                  20.0
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  100.0,
+                  20.0
+                ],
+                "end": [
+                  100.0,
+                  12.5
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  100.0,
+                  12.5
+                ],
+                "end": [
+                  149.0,
+                  12.5
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  149.0,
+                  12.5
+                ],
+                "end": [
+                  150.0,
+                  11.5
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  150.0,
+                  11.5
+                ],
+                "end": [
+                  150.0,
+                  0.0
+                ]
+              },
+              {
+                "type": "line",
+                "start": [
+                  150.0,
+                  0.0
+                ],
+                "end": [
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        ],
+        "constraints": []
+      },
+      "axis_start": [
+        -10.0,
+        0.0
+      ],
+      "axis_end": [
+        160.0,
+        0.0
+      ],
+      "angle": 360.0
+    }
+  ],
+  "source": "dxf:shaft.dxf",
+  "notes": []
+}

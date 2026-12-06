@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0",
+  "name": "bracket",
+  "units": "mm",
+  "material": null,
+  "parameters": {
+    "thickness": 8.0
+  },
+  "features": [
+    {
+      "type": "extrude",
+      "id": "base",
+      "operation": "add",
+      "sketch": {
+        "plane": "XY",
+        "offset": 0.0,
+        "loops": [
+          {
+            "entities": [
+              {
+                "type": "line",
+                "start": [
+                  10.0,
+                  0.0
+                ],
+                "end": [
+                  90.0,
+                  0.0
+                ]
+              },
+              {
+                "type": "arc",
+                "center": [
+                  90.0,
+                  10.000000000000002
+                ],
+                "start": [
+                  90.0,
+                  0.0
+                ],
+                "end": [
+                  100.0,
+                  10.0
+                ],
+                "ccw": true
+              },
+              {
+                "type": "line",
+                "start": [
+                  100.0,
+                  10.0
+                ],
+                "end": [
+                  100.0,
+                  50.0
+                ]
+              },
+              {
+                "type": "arc",
+                "center": [
+                  90.0,
+                  50.0
+                ],
+                "start": [
+                  100.0,
+                  50.0
+                ],
+                "end": [
+                  90.0,
+                  60.0
+                ],
+                "ccw": true
+              },
+              {
+                "type": "line",
+                "start": [
+                  90.0,
+                  60.0
+                ],
+                "end": [
+                  10.0,
+                  60.0
+                ]
+              },
+              {
+                "type": "arc",
+                "center": [
+                  10.0,
+                  50.0
+                ],
+                "start": [
+                  10.0,
+                  60.0
+                ],
+                "end": [
+                  0.0,
+                  50.0
+                ],
+                "ccw": true
+              },
+              {
+                "type": "line",
+                "start": [
+                  0.0,
+                  50.0
+                ],
+                "end": [
+                  0.0,
+                  10.000000000000002
+                ]
+              },
+              {
+                "type": "arc",
+                "center": [
+                  10.000000000000002,
+                  10.0
+                ],
+                "start": [
+                  0.0,
+                  10.000000000000002
+                ],
+                "end": [
+                  10.0,
+                  0.0
+                ],
+                "ccw": true
+              }
+            ]
+          }
+        ],
+        "constraints": []
+      },
+      "distance": "$thickness",
+      "direction": "normal"
+    },
+    {
+      "type": "extrude",
+      "id": "cutouts",
+      "operation": "cut",
+      "sketch": {
+        "plane": "XY",
+        "offset": 0.0,
+        "loops": [
+          {
+            "entities": [
+              {
+                "type": "line",
+                "start": [
+                  40.0,
+                  25.0
+                ],
+                "end": [
+                  60.0,
+                  25.0
+                ]
+              },
+              {
+                "type": "arc",
+                "center": [
+                  60.0,
+                  30.0
+                ],
+                "start": [
+                  60.0,
+                  25.0
+                ],
+                "end": [
+                  60.0,
+                  35.0
+                ],
+                "ccw": true
+              },
+              {
+                "type": "line",
+                "start": [
+                  60.0,
+                  35.0
+                ],
+                "end": [
+                  40.0,
+                  35.0
+                ]
+              },
+              {
+                "type": "arc",
+                "center": [
+                  40.0,
+                  30.0
+                ],
+                "start": [
+                  40.0,
+                  35.0
+                ],
+                "end": [
+                  40.0,
+                  25.0
+                ],
+                "ccw": true
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  15.0,
+                  15.0
+                ],
+                "radius": 4.5
+              }
+            ]
+          },
+          {
+            "entities": [
+              {
+                "type": "circle",
+                "center": [
+                  85.0,
+                  45.0
+                ],
+                "radius": 4.5
+              }
+            ]
+          }
+        ],
+        "constraints": []
+      },
+      "distance": "through",
+      "direction": "symmetric"
+    }
+  ],
+  "source": "dxf:bracket.dxf",
+  "notes": []
+}
