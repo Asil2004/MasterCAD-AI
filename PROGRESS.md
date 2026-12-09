@@ -1,6 +1,18 @@
 # Progress
 
-_Last update: 2026-12-06_
+_Last update: 2026-12-09 (Antigravity)_
+
+## Recent Changes (2026-12-09 — Antigravity, commit `b58a842`)
+
+- [x] Added cutting-tool IR features (`HelicalFlutes`, `MorseTang`, `CenterHoles`) to `src/mastercad/core/ir.py`.
+- [x] Implemented SolidWorks COM builders in `src/mastercad/backends/solidworks_backend.py`:
+      - Helical flutes (`ISweepFeatureData` `swFmSweepCut=18`, `TwistControlType=8`) with cylindrical land, 2-stage relief (`12°`/`30°`), and 3-section `InsertCutBlend` smooth spoon runout;
+      - GOST 25557 Morse tang (`8°` + `R1.6` revolved dome tip + `R6` concave shoulder flats);
+      - GOST 14034-74 center holes (`Form A` / `Form B`, left/right/both ends via `Revolve-Cut`).
+- [x] Updated `src/mastercad/parsers/vision.py` prompt for cutting tools and enlarged section views (`G-G`, `A 2:1`, `B 2:1`).
+- [x] Set `DEFAULT_GEMINI_MODEL = "gemini-4-neon"` in `src/mastercad/agent/providers.py` (`RECOMMENDED_GEMINI_MODELS` added).
+- [x] Extended `tests/fake_solidworks.py` and added `tests/test_tooling.py` (`ruff` clean, `68 passed`).
+- [x] Added `CLAUDE.md` two-way agent handover rule (`Antigravity <-> Claude`).
 
 ## Done
 
