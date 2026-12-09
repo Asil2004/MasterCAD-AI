@@ -7,7 +7,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-4-neon"
+RECOMMENDED_GEMINI_MODELS = ("gemini-4-neon", "gemini-4-hydrogen", "gemini-4-argon", "gemini-3.6-flash")
 DEFAULT_CLAUDE_MODEL = "claude-opus-5-5"
 
 

@@ -17,6 +17,10 @@ the part as JSON that matches the JSON Schema below. Rules:
   then add "cut" extrudes for holes and pockets ("distance": "through" for through holes).
 - Turned parts (shafts, bushings): one "revolve" of the half profile on plane "XY", axis along X
   (axis_start [0,0], axis_end [1,0]); profile points have y >= 0.
+- Cutting tools (counterbores/zenkers, drills, reamers): read ALL enlarged detail and section views
+  (e.g. G-G, A 2:1, B 2:1). Use "helical_flutes" (with count, helix_angle, pitch_mm, land_width,
+  primary_relief_deg, secondary_relief_deg, root_fillet_r, runout), "morse_tang" (flat tang with
+  shoulder_radius R6, end_radius R1.6, end_angle_deg 8), and "center_holes" (GOST 14034-74 Form A/B).
 - Every loop must be closed: each entity starts where the previous one ends.
 - Answer with JSON only, no prose and no markdown fences.
 

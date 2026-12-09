@@ -43,6 +43,10 @@ class FakeSketchManager(Recorder):
         self._rec("CreateArc", *a)
         return object()
 
+    def Create3PointArc(self, *a):
+        self._rec("Create3PointArc", *a)
+        return object()
+
     def CreateCircleByRadius(self, *a):
         self._rec("CreateCircleByRadius", *a)
         return object()
@@ -77,6 +81,28 @@ class FakeFeatureManager(Recorder):
     def InsertRefPlane(self, *a):
         self._rec("InsertRefPlane", *a)
         return FakeFeature(self._log, "Plane1", "RefPlane")
+
+    def CreateDefinition(self, fid):
+        self._rec("CreateDefinition", fid)
+        return FakeSweepData(self._log)
+
+    def CreateFeature(self, defn):
+        return self._feat("CreateFeature", (type(defn).__name__,))
+
+    def InsertCutBlend(self, *a):
+        return self._feat("InsertCutBlend", a)
+
+
+class FakeSweepData(Recorder):
+    def __init__(self, log):
+        super().__init__(log, "swp")
+        self.Profile = None
+        self.Path = None
+        self.TwistControlType = 0
+        self.D1ReverseTwistDir = False
+
+    def SetTwistAngle(self, ang):
+        self._rec("SetTwistAngle", ang)
 
 
 class FakeEquationMgr(Recorder):
@@ -118,6 +144,9 @@ class FakeDoc(Recorder):
 
     def FirstFeature(self):
         return self._first
+
+    def FeatureByPositionReverse(self, idx):
+        return FakeFeature(self._log, f"Sketch{idx + 1}", "ProfileFeature")
 
     def ClearSelection2(self, all_):
         self._rec("ClearSelection2", all_)

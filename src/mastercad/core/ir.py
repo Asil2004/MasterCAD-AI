@@ -156,7 +156,59 @@ class Revolve(_Model):
     angle: Number = 360.0
 
 
-Feature = Annotated[Union[Extrude, Revolve], Field(discriminator="type")]
+class HelicalFlutes(_Model):
+    """Helical cutting flutes with cylindrical land, 2-stage relief (12°/30°), R0.5 root, and smooth runout."""
+
+    type: Literal["helical_flutes"] = "helical_flutes"
+    id: str = ""
+    operation: Literal["cut"] = "cut"
+    count: int = Field(ge=1, le=24, default=4)
+    length: Number = 60.0
+    depth: Number = 5.0
+    r_outer: Number = 10.0
+    helix_angle: Number = 20.0
+    pitch_mm: Number | None = None
+    land_width: Number = 0.5
+    primary_relief_deg: Number = 12.0
+    primary_relief_width: Number = 1.5
+    secondary_relief_deg: Number = 30.0
+    root_fillet_r: Number = 0.5
+    hand: Literal["right", "left"] = "right"
+    x_start: Number = 0.0
+    runout: Number | None = None
+
+
+class MorseTang(_Model):
+    """Morse taper flat tang (GOST 25557 / DIN 228) with domed 8°+R1.6 tip and R6 concave shoulders."""
+
+    type: Literal["morse_tang"] = "morse_tang"
+    id: str = ""
+    operation: Literal["cut"] = "cut"
+    thickness: Number = 6.3
+    start_x: Number = 164.0
+    length: Number = 16.0
+    r_cone: Number = 6.75
+    shoulder_radius: Number = 6.0
+    end_radius: Number = 1.6
+    end_angle_deg: Number = 8.0
+
+
+class CenterHoles(_Model):
+    """GOST 14034-74 center holes (Form A or Form B) on left, right, or both shaft ends."""
+
+    type: Literal["center_holes"] = "center_holes"
+    id: str = ""
+    operation: Literal["cut"] = "cut"
+    form: Literal["A", "B"] = "B"
+    d: Number = 1.6
+    ends: Literal["both", "left", "right"] = "both"
+    total_length: Number = 180.0
+
+
+Feature = Annotated[
+    Union[Extrude, Revolve, HelicalFlutes, MorseTang, CenterHoles],
+    Field(discriminator="type"),
+]
 
 
 class Part(_Model):
@@ -205,13 +257,31 @@ class Part(_Model):
         return cls.model_validate_json(text)
 
 
-def _numbers_of(f: Extrude | Revolve):
-    yield f.sketch.offset
+def _numbers_of(f: Extrude | Revolve | HelicalFlutes | MorseTang | CenterHoles):
     if isinstance(f, Extrude):
+        yield f.sketch.offset
         if f.distance != "through":
             yield f.distance
-    else:
+    elif isinstance(f, Revolve):
+        yield f.sketch.offset
         yield f.angle
+    elif isinstance(f, HelicalFlutes):
+        for v in (
+            f.length, f.depth, f.r_outer, f.helix_angle, f.land_width,
+            f.primary_relief_deg, f.primary_relief_width, f.secondary_relief_deg,
+            f.root_fillet_r, f.x_start,
+        ):
+            yield v
+        if f.pitch_mm is not None:
+            yield f.pitch_mm
+        if f.runout is not None:
+            yield f.runout
+    elif isinstance(f, MorseTang):
+        for v in (f.thickness, f.start_x, f.length, f.r_cone, f.shoulder_radius, f.end_radius, f.end_angle_deg):
+            yield v
+    elif isinstance(f, CenterHoles):
+        yield f.d
+        yield f.total_length
 
 
 def json_schema() -> dict:
