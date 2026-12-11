@@ -1,6 +1,14 @@
 # Progress
 
-_Last update: 2026-12-09 (Antigravity)_
+_Last update: 2026-12-11 (Antigravity)_
+
+## Recent Changes (2026-12-11 — Antigravity)
+
+- [x] Added headless CuraEngine 5.x slicer (`src/mastercad/backends/cura_slicer.py`) configured for
+      Ultimaker 2+ (`machine_gcode_flavor=Marlin`, `material_diameter=1.75 mm`, PLA/PETG/ABS/TPU/ASA profiles)
+      and ATmega2560 USB port auto-detection (`VID:PID=2341:0010`, `250000` baud).
+- [x] Added `mastercad slice` CLI subcommand in `src/mastercad/cli.py`.
+- [x] Added unit tests in `tests/test_slicer.py`.
 
 ## Recent Changes (2026-12-09 — Antigravity, commit `b58a842`)
 

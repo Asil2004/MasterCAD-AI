@@ -33,6 +33,14 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("--layer")
 
     sub.add_parser("schema", help="print the JSON Schema of the intermediate model")
+
+    sl = sub.add_parser("slice", help="slice an STL file into Marlin G-code (Ultimaker 2+, 1.75 mm) via CuraEngine")
+    sl.add_argument("input", help="input STL file")
+    sl.add_argument("-o", "--output", help="output G-code path (default: <input>.gcode)")
+    sl.add_argument("--material", default="PLA", choices=["PLA", "PETG", "ABS", "TPU", "ASA"])
+    sl.add_argument("--filament", type=float, default=1.75, help="filament diameter in mm (default: 1.75)")
+    sl.add_argument("--layer-height", type=float, default=0.2, help="layer height in mm (default: 0.2)")
+    sl.add_argument("--infill", type=int, default=20, help="infill density %% (default: 20)")
     return p
 
 
@@ -53,6 +61,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"wrote {args.output}")
         else:
             print(text)
+        return 0
+    if args.command == "slice":
+        from mastercad.backends.cura_slicer import slice_stl
+
+        out = args.output or str(Path(args.input).with_suffix(".gcode"))
+        res = slice_stl(
+            args.input, out,
+            material=args.material, filament_diameter=args.filament,
+            layer_height=args.layer_height, infill=args.infill,
+        )
+        print(
+            f"wrote {res.gcode_path} ({res.print_time}, "
+            f"{res.nozzle_temp}C/{res.bed_temp}C, {res.filament_diameter}mm)"
+        )
         return 0
     return _convert(args)
 
