@@ -97,3 +97,46 @@ def test_parameter_texts(tmp_path):
     doc.saveas(path)
     part = parse_dxf(path)
     assert part.parameters == {"thickness": 4.5, "hole_d": 10}
+
+
+@pytest.mark.parametrize("label", ["<>", "L1=<>"])
+def test_linear_dimension_uses_projected_distance_in_mm(tmp_path, label):
+    doc = ezdxf.new(units=ezdxf.units.IN)
+    msp = doc.modelspace()
+    msp.add_circle((0, 0), 5)
+    msp.add_linear_dim(base=(0, 6), p1=(1, 0), p2=(3, 1), text=label).render()
+    path = tmp_path / "inch_dim.dxf"
+    doc.saveas(path)
+
+    part = parse_dxf(path)
+    assert part.parameters["l1"] == pytest.approx(50.8)
+    assert len(part.features[0].sketch.loops) == 1
+
+
+def test_aligned_dimension_uses_distance_between_endpoints(tmp_path):
+    doc = ezdxf.new(units=ezdxf.units.MM)
+    msp = doc.modelspace()
+    msp.add_circle((0, 0), 10)
+    dim = msp.add_aligned_dim(p1=(1, 1), p2=(4, 5), distance=2, text="Edge=<>")
+    dim.render()
+    # ezdxf draws this as a rotated type 0. Exercise a native aligned type 1.
+    dim.dimension.dxf.dimtype |= 1
+    dim.dimension.dxf.discard("angle")
+    path = tmp_path / "aligned.dxf"
+    doc.saveas(path)
+
+    assert parse_dxf(path).parameters["edge"] == pytest.approx(5)
+
+
+def test_unnamed_dimensions_leave_explicit_parameters_alone(tmp_path):
+    doc = ezdxf.new(units=ezdxf.units.MM)
+    msp = doc.modelspace()
+    msp.add_circle((0, 0), 10)
+    msp.add_text("L2=7")
+    for width, label in [(3, "<>"), (5, " L1 = <> "), (8, "<>"), (9, "L2=<>"), (4, "99")]:
+        msp.add_linear_dim(base=(0, 12), p1=(0, 0), p2=(width, 0), text=label).render()
+    msp.add_radius_dim(center=(0, 0), radius=10, angle=45, text="RAD=<>").render()
+    path = tmp_path / "dimensions.dxf"
+    doc.saveas(path)
+
+    assert parse_dxf(path).parameters == {"l1": 5, "l2": 7, "l3": 3, "l4": 8, "thickness": 10}

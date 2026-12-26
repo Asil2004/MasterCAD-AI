@@ -12,7 +12,7 @@ They are implemented in `src/mastercad/parsers/dxf.py`.
 
 ## Geometry that is ignored
 
-* `DIMENSION`, `TEXT`, `MTEXT`, `HATCH` entities (texts are read only for parameters, see below).
+* `DIMENSION`, `TEXT`, `MTEXT`, `HATCH` entities (dimensions and texts can supply parameters, see below).
 * Entities on layers whose name contains `DIM`, `TEXT`, `HATCH`, `HIDDEN`, `TITLE`, `BORDER` or `FRAME`.
 * Entities with a hidden/dashed linetype.
 * Closed loops that lie **outside** the largest loop — usually other views of the same part.
@@ -33,7 +33,12 @@ revolved 360° around the line. Add `ANGLE=180` text to revolve a partial body.
 ## Parameters
 
 Any text of the form `NAME=value` (optionally followed by `mm`) becomes a parameter named `name` (lower case).
-Features reference them as `"$name"`; the SolidWorks backend turns them into global variables and equations.
+Rotated and aligned linear dimensions with `NAME=<>` use the measured distance in millimetres.
+For example, `L1=<>` spanning two inches gives `l1=50.8`. Plain `<>` dimensions take the first
+available names `l1`, `l2`, … in drawing order. Explicit text parameters take precedence,
+then the first named measurement. Literal dimension labels and non-linear dimensions are ignored.
+
+Features reference parameters as `"$name"`; the SolidWorks backend turns them into global variables and equations.
 
 ## Tips for preparing drawings
 
