@@ -139,4 +139,33 @@ def test_unnamed_dimensions_leave_explicit_parameters_alone(tmp_path):
     path = tmp_path / "dimensions.dxf"
     doc.saveas(path)
 
-    assert parse_dxf(path).parameters == {"l1": 5, "l2": 7, "l3": 3, "l4": 8, "thickness": 10}
+    with pytest.warns(UserWarning, match=r"'l2' is already 7; a dimension measuring 9"):
+        params = parse_dxf(path).parameters
+    assert params == {"l1": 5, "l2": 7, "l3": 3, "l4": 8, "thickness": 10}
+
+
+def test_matching_text_and_dimension_do_not_warn(tmp_path, recwarn):
+    doc = ezdxf.new(units=ezdxf.units.MM)
+    msp = doc.modelspace()
+    msp.add_circle((0, 0), 10)
+    msp.add_text("W=6")
+    msp.add_linear_dim(base=(0, 12), p1=(0, 0), p2=(6, 0), text="W=<>").render()
+    path = tmp_path / "same.dxf"
+    doc.saveas(path)
+
+    assert parse_dxf(path).parameters["w"] == 6
+    assert not [w for w in recwarn if "DXF parameter" in str(w.message)]
+
+
+def test_dimension_applies_dimlfac(tmp_path):
+    # A detail view drawn at 2:1 shows half the measured length.
+    doc = ezdxf.new(units=ezdxf.units.MM)
+    msp = doc.modelspace()
+    msp.add_circle((0, 0), 10)
+    msp.add_linear_dim(
+        base=(0, 12), p1=(0, 0), p2=(8, 0), text="D=<>", override={"dimlfac": 0.5}
+    ).render()
+    path = tmp_path / "dimlfac.dxf"
+    doc.saveas(path)
+
+    assert parse_dxf(path).parameters["d"] == pytest.approx(4)

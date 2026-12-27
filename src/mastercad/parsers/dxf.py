@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -57,12 +58,22 @@ def _read_dimensions(msp, scale: float, params: dict[str, float]) -> None:
         match = _DIM_TEXT.fullmatch(dim.dxf.get("text", "").strip())
         if not match or not (dim.dxf.hasattr("defpoint2") and dim.dxf.hasattr("defpoint3")):
             continue
-        value = dim.get_measurement() * scale
+        # DIMLFAC scales the displayed value, e.g. 0.5 in a detail view drawn at 2:1.
+        lfac = dim.override().get("dimlfac", 1.0) or 1.0
+        value = dim.get_measurement() * scale * lfac
         if not math.isfinite(value):
             continue
         name = match.group(1)
         if name:
-            params.setdefault(name.lower(), value)
+            key = name.lower()
+            if key not in params:
+                params[key] = value
+            elif not math.isclose(params[key], value, rel_tol=1e-6, abs_tol=1e-6):
+                warnings.warn(
+                    f"DXF parameter {key!r} is already {params[key]:g}; "
+                    f"a dimension measuring {value:g} was ignored",
+                    stacklevel=2,
+                )
         else:
             unnamed.append(value)
 

@@ -36,7 +36,10 @@ Any text of the form `NAME=value` (optionally followed by `mm`) becomes a parame
 Rotated and aligned linear dimensions with `NAME=<>` use the measured distance in millimetres.
 For example, `L1=<>` spanning two inches gives `l1=50.8`. Plain `<>` dimensions take the first
 available names `l1`, `l2`, … in drawing order. Explicit text parameters take precedence,
-then the first named measurement. Literal dimension labels and non-linear dimensions are ignored.
+then the first named measurement; if a later value differs, the parser keeps the first one and
+emits a `UserWarning`. The dimension's `DIMLFAC` (linear scale factor, e.g. `0.5` in a 2:1 detail
+view) is applied, so the parameter equals the value shown on the drawing.
+Literal dimension labels and non-linear dimensions are ignored.
 
 Features reference parameters as `"$name"`; the SolidWorks backend turns them into global variables and equations.
 

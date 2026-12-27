@@ -1,6 +1,16 @@
 # Progress
 
-_Last update: 2026-12-11 (Antigravity)_
+_Last update: 2026-12-27 (Claude)_
+
+## Recent Changes (2026-12-27 — Claude, PR #12 merged, closes #1)
+
+- [x] Merged PR #12 (external contributor @magixx259): linear `DIMENSION` entities with `<>` / `NAME=<>`
+      become parameters in mm (`_read_dimensions` in `src/mastercad/parsers/dxf.py`).
+- [x] Follow-up fixes on top of the PR:
+      - a named dimension that disagrees with an existing parameter now raises `UserWarning` instead of being dropped silently;
+      - the dimension's `DIMLFAC` is applied (2:1 detail views give the value shown on the drawing).
+- [x] Tests: 2 new (`test_matching_text_and_dimension_do_not_warn`, `test_dimension_applies_dimlfac`);
+      `pytest` 76 passed locally on Windows (Python 3.12.14, ezdxf 1.4.5, CadQuery 2.8.0), `ruff` clean.
 
 ## Recent Changes (2026-12-11 — Antigravity)
 
