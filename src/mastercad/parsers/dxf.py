@@ -3,7 +3,7 @@
 Conventions (see ``docs/dxf-conventions.md``):
 
 * Profile geometry: LINE, ARC, CIRCLE, LWPOLYLINE and 2D POLYLINE entities in model space.
-* Ignored: dimensions, texts, hatches, and entities on layers whose name contains ``DIM``,
+* Excluded from the profile: dimensions, texts, hatches, and entities on layers containing ``DIM``,
   ``TEXT``, ``HATCH``, ``HIDDEN`` or ``TITLE``, and lines with a hidden/dashed linetype.
 * Axis lines: entities on a layer containing ``AXIS``/``CENTER``/``CENTRE`` or with a
   centre/dash-dot linetype. If the outer loop lies on one side of such a line and touches it,
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -27,6 +28,7 @@ _AXIS_LAYER = re.compile(r"AXIS|CENTER|CENTRE|CL$", re.I)
 _AXIS_LTYPE = re.compile(r"CENTER|CENTRE|DASHDOT|AXIS", re.I)
 _HIDDEN_LTYPE = re.compile(r"HIDDEN|DASHED", re.I)
 _PARAM_TEXT = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:mm)?\s*$")
+_DIM_TEXT = re.compile(r"(?:([A-Za-z_][A-Za-z0-9_]*)\s*=\s*)?<>")
 _UNIT_SCALE = {0: 1.0, 1: 25.4, 2: 304.8, 4: 1.0, 5: 10.0, 6: 1000.0}
 
 DEFAULT_THICKNESS = 10.0
@@ -45,6 +47,43 @@ def _ltype(e) -> str:
         except Exception:  # noqa: BLE001 - layer table may be incomplete
             lt = "CONTINUOUS"
     return lt or "CONTINUOUS"
+
+
+def _read_dimensions(msp, scale: float, params: dict[str, float]) -> None:
+    """Read linear measurements without replacing explicit text parameters."""
+    unnamed = []
+    for dim in msp.query("DIMENSION"):
+        if dim.dimtype not in (0, 1):  # rotated or aligned linear dimension
+            continue
+        match = _DIM_TEXT.fullmatch(dim.dxf.get("text", "").strip())
+        if not match or not (dim.dxf.hasattr("defpoint2") and dim.dxf.hasattr("defpoint3")):
+            continue
+        # DIMLFAC scales the displayed value, e.g. 0.5 in a detail view drawn at 2:1.
+        lfac = dim.override().get("dimlfac", 1.0) or 1.0
+        value = dim.get_measurement() * scale * lfac
+        if not math.isfinite(value):
+            continue
+        name = match.group(1)
+        if name:
+            key = name.lower()
+            if key not in params:
+                params[key] = value
+            elif not math.isclose(params[key], value, rel_tol=1e-6, abs_tol=1e-6):
+                warnings.warn(
+                    f"DXF parameter {key!r} is already {params[key]:g}; "
+                    f"a dimension measuring {value:g} was ignored",
+                    stacklevel=2,
+                )
+        else:
+            unnamed.append(value)
+
+    # Reserve names from the whole drawing before numbering bare placeholders.
+    index = 1
+    for value in unnamed:
+        while f"l{index}" in params:
+            index += 1
+        params[f"l{index}"] = value
+        index += 1
 
 
 def _flatten(entities: Iterable) -> Iterable:
@@ -153,6 +192,7 @@ def parse_dxf(path: str | Path, thickness: float | None = None, layer: str | Non
             m = _PARAM_TEXT.match(line)
             if m:
                 params[m.group(1).lower()] = float(m.group(2).replace(",", "."))
+    _read_dimensions(msp, k, params)
 
     segments, circles, axes = [], [], []
     for e in _flatten(msp.query("LINE ARC CIRCLE LWPOLYLINE POLYLINE")):

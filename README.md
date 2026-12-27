@@ -36,7 +36,7 @@ editable instead of producing a dead mesh.
 | SolidWorks backend (COM): sketches, extrude, cut, revolve | ✅ verified on SolidWorks 2025 (all 4 examples, volumes identical to CadQuery); mock-tested in CI |
 | SolidWorks global variables + equations linked to feature dimensions | ⚠️ written and linked; driving the model by editing a variable is not verified yet |
 | PDF / PNG / JPG via a vision LLM (Gemini or Claude) with a validate → build → repair loop | ⚠️ implemented and tested with a mock provider; accuracy depends on the model and the drawing |
-| Reading DIMENSION entities as parameters | 🗓 planned |
+| Linear DIMENSION measurements (`<>` or `NAME=<>`) as parameters | ✅ works |
 | Blind pockets, fillets, chamfers, threads, patterns in the IR | 🗓 planned |
 | Multi-view DXF reasoning (front + side view → depth) | 🗓 planned |
 | FreeCAD / Onshape backends | 🗓 planned |
@@ -141,7 +141,8 @@ flowchart LR
 - [x] SolidWorks COM backend (mock-tested), Gemini / Claude providers, repair loop
 - [x] Verify the SolidWorks backend on SolidWorks 2025
 - [ ] Verify on more SolidWorks versions / non-standard templates; make variable edits drive the model
-- [ ] DIMENSION entities → named parameters; tolerances in the IR
+- [x] Linear DIMENSION entities → named parameters
+- [ ] Tolerances in the IR
 - [ ] Blind pockets, fillets, chamfers, hole / thread features, linear and circular patterns
 - [ ] Multi-view DXF (thickness from the side view)
 - [ ] Benchmark set of real drawings with reference models and accuracy metrics
