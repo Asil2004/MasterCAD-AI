@@ -19,7 +19,10 @@ class CadQueryBackend(Backend):
     name = "cadquery"
     export_formats = ("step", "stp", "stl", "brep")
 
-    def __init__(self) -> None:
+    def __init__(self, *, units: str = "mm") -> None:
+        if units not in ("mm", "inch"):
+            raise ValueError("output units must be mm or inch")
+        self.units = units
         self.cq = _cq()
         self.model = None  # cq.Workplane holding the current solid
 
@@ -111,14 +114,42 @@ class CadQueryBackend(Backend):
             errors.append(FeatureError("part", "resulting solid has no volume"))
         return BuildResult(ok=not errors, volume_mm3=vol, bbox_mm=(bb.xlen, bb.ylen, bb.zlen), errors=errors)
 
+    def _export_inch_step(self, path: Path) -> None:
+        from OCP.IFSelect import IFSelect_RetDone
+        from OCP.Interface import Interface_Static
+        from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
+
+        # OCCT 7.8 (CadQuery 2.7) needs both the STEP unit label and the
+        # length of that unit in mm. The label alone makes the part 25.4x too large.
+        writer = STEPControl_Writer()
+        previous = Interface_Static.CVal_s("write.step.unit")
+        try:
+            Interface_Static.SetCVal_s("write.step.unit", "INCH")
+            writer.Model().SetWriteLengthUnit(25.4)
+            shape = self.cq.Compound.makeCompound(self.model.vals())
+            if writer.Transfer(shape.wrapped, STEPControl_AsIs) != IFSelect_RetDone:
+                raise RuntimeError("could not transfer the model to STEP")
+            if writer.Write(str(path)) != IFSelect_RetDone:
+                raise OSError(f"could not write {path}")
+        finally:
+            Interface_Static.SetCVal_s("write.step.unit", previous)
+
     def export(self, path: str | Path) -> str:
         if self.model is None:
             raise RuntimeError("nothing built yet")
         ext = self.check_format(path)
+        if ext == "brep" and self.units == "inch":
+            raise ValueError("inch output is supported for STEP and STL only")
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         if ext == "brep":
             self.model.val().exportBrep(str(path))
+        elif self.units == "inch" and ext == "stl":
+            # STL has no unit field. Scale copies so later exports still start in mm.
+            shapes = [shape.scale(1 / 25.4) for shape in self.model.vals()]
+            self.cq.exporters.export(shapes, str(path), exportType="STL")
+        elif self.units == "inch":
+            self._export_inch_step(path)
         else:
             self.cq.exporters.export(self.model, str(path), exportType="STEP" if ext in ("step", "stp") else "STL")
         return str(path)

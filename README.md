@@ -82,6 +82,13 @@ mastercad convert drawing.pdf --provider gemini -o part.step
 mastercad convert examples/flange.dxf --backend solidworks -o flange.SLDPRT
 ```
 
+For inch output, run `mastercad convert examples/flange.dxf --units inch -o flange.step -o flange.stl`.
+CadQuery writes the unit into STEP. STL stores only coordinates, so select inches in the
+receiving application. The default is `--units mm`. Drawing dimensions, thickness, the JSON
+model and build measurements stay in millimetres. Inch output requires CadQuery and applies
+to every output in the command (`.step`, `.stp`, `.stl`). In Python, use
+`get_backend("cadquery", units="inch")`.
+
 Python API:
 
 ```python

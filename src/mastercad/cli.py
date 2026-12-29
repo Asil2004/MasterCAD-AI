@@ -19,6 +19,8 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("-o", "--output", action="append", default=[],
                    help="output file(s); format from extension (.step, .stl, .brep, .sldprt). Repeatable.")
     c.add_argument("--backend", default="cadquery", choices=["cadquery", "solidworks"])
+    c.add_argument("--units", choices=["mm", "inch"], default="mm",
+                   help="CadQuery STEP/STL output units (default: mm). Drawing dimensions stay in mm.")
     c.add_argument("--thickness", type=float, help="extrusion depth (mm) when the DXF has no THICKNESS=…")
     c.add_argument("--layer", help="DXF: use only entities on this layer (e.g. one view)")
     c.add_argument("--provider", help="LLM for PDF/images: gemini, claude, mock (default from .env)")
@@ -87,12 +89,19 @@ def _convert(args) -> int:
     if not src.is_file():
         print(f"error: {src} not found", file=sys.stderr)
         return 2
+    outputs = args.output or [str(src.with_suffix(".step"))]
+    if args.units == "inch" and (
+        args.backend != "cadquery" or any(Path(out).suffix.lower() not in {".step", ".stp", ".stl"} for out in outputs)
+    ):
+        print("error: --units inch requires CadQuery STEP or STL outputs", file=sys.stderr)
+        return 2
     provider = None
     if src.suffix.lower() in VISION_SUFFIXES:
         from mastercad.agent.providers import get_provider
 
         provider = get_provider(args.provider, model=args.model)
-    backend = get_backend(args.backend)
+    options = {"units": args.units} if args.backend == "cadquery" else {}
+    backend = get_backend(args.backend, **options)
     agent = DrawingAgent(backend, provider=provider, max_attempts=args.attempts, thickness=args.thickness,
                          layer=args.layer, log=print)
     run = agent.run(src)
@@ -100,7 +109,6 @@ def _convert(args) -> int:
         Path(args.ir_out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.ir_out).write_text(run.part.to_json(), encoding="utf-8")
         print(f"wrote {args.ir_out}")
-    outputs = args.output or [str(src.with_suffix(".step"))]
     if run.part is not None and run.result.volume_mm3 > 0:
         for out in outputs:
             print(f"wrote {backend.export(out)}")
