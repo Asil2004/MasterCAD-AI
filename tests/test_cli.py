@@ -1,4 +1,6 @@
 import json
+import math
+import struct
 
 import pytest
 
@@ -38,6 +40,40 @@ def test_convert_cadquery(examples, tmp_path):
     code = main(["convert", str(examples / "bracket.dxf"), "-o", str(step), "--ir-out", str(ir)])
     assert code == 0
     assert step.stat().st_size > 1000 and ir.is_file()
+
+
+def test_convert_inches_keeps_the_physical_size(tmp_path, plate_json):
+    cq = pytest.importorskip("cadquery")
+    src = tmp_path / "plate.json"
+    src.write_text(plate_json)
+    step, mesh = tmp_path / "plate.stp", tmp_path / "plate.stl"
+    # Export the mesh first so scaling the original model would also break STEP.
+    assert main(["convert", str(src), "--units", "inch", "-o", str(mesh), "-o", str(step)]) == 0
+
+    assert "CONVERSION_BASED_UNIT('INCH'" in step.read_text()
+    box = cq.importers.importStep(str(step)).val().BoundingBox()
+    assert (box.xlen, box.ylen, box.zlen) == pytest.approx((100, 50, 10), abs=1e-4)
+
+    # Binary STL has no unit field. Measure the vertices in the file itself.
+    triangles = struct.iter_unpack("<12fH", mesh.read_bytes()[84:])
+    vertices = [t[i : i + 3] for t in triangles for i in (3, 6, 9)]
+    spans = [max(axis) - min(axis) for axis in zip(*vertices)]
+    assert [v * 25.4 for v in spans] == pytest.approx([100, 50, 10], abs=1e-4)
+
+    # The next conversion in this process still defaults to millimetres.
+    default = tmp_path / "default.step"
+    assert main(["convert", str(src), "-o", str(default)]) == 0
+    assert "CONVERSION_BASED_UNIT('INCH'" not in default.read_text()
+    assert cq.importers.importStep(str(default)).val().Volume() == pytest.approx(100 * 50 * 10 - 250 * math.pi)
+
+
+def test_inch_output_rejects_unsupported_targets_before_writing(examples, tmp_path, capsys):
+    args = ["convert", str(examples / "bracket.dxf"), "--units", "inch"]
+    first = tmp_path / "first.step"
+    assert main([*args, "-o", str(first), "-o", str(tmp_path / "part.brep")]) == 2
+    assert not first.exists()
+    assert main([*args, "--backend", "solidworks", "-o", str(tmp_path / "part.sldprt")]) == 2
+    assert "--units" in capsys.readouterr().err
 
 
 def test_convert_image_with_mock(tmp_path, monkeypatch, plate_json):
