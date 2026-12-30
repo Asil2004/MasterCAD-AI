@@ -1,16 +1,17 @@
 """CAD-independent intermediate representation (IR) of a part.
 
 A part is a list of *features* applied in order. Each feature owns one *sketch*: a plane plus one or
-more closed *loops* made of lines, arcs and circles. All lengths are millimetres, angles degrees.
+more closed *loops* made of lines, arcs, circles and splines. All lengths are millimetres, angles degrees.
 
 Numeric feature values may be plain numbers or ``"$name"`` references into ``Part.parameters``.
 """
 from __future__ import annotations
 
 import math
+from collections import Counter
 from typing import Annotated, Literal, Union
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, field_validator, model_validator
 
 SCHEMA_VERSION = "1.0"
 
@@ -62,11 +63,55 @@ class Circle(_Model):
     radius: float = Field(gt=0)
 
 
-Entity = Annotated[Union[Line, Arc, Circle], Field(discriminator="type")]
+class Spline(_Model):
+    """Clamped B-spline, with repeated knots and optional rational weights."""
+
+    model_config = ConfigDict(allow_inf_nan=False)
+    type: Literal["spline"] = "spline"
+    degree: int = Field(ge=1, le=25)
+    control_points: list[Point] = Field(min_length=2)
+    knots: list[float]
+    weights: list[PositiveFloat] | None = None
+
+    @model_validator(mode="after")
+    def _validate_curve(self) -> Spline:
+        n, order = len(self.control_points), self.degree + 1
+        if n < order or len(self.knots) != n + order:
+            raise ValueError("spline needs at least degree + 1 poles and n + degree + 1 knots")
+        if self.weights is not None and len(self.weights) != n:
+            raise ValueError("spline needs one weight per control point")
+        if any(a > b for a, b in zip(self.knots, self.knots[1:])):
+            raise ValueError("spline knots must be non-decreasing")
+        counts = list(Counter(self.knots).values())
+        if len(counts) < 2 or counts[0] != order or counts[-1] != order:
+            raise ValueError("spline end knots must each occur degree + 1 times")
+        if any(m > self.degree for m in counts[1:-1]):
+            raise ValueError("discontinuous spline")
+        return self
+
+    @property
+    def start(self) -> Point:
+        return self.control_points[0]
+
+    @property
+    def end(self) -> Point:
+        return self.control_points[-1]
+
+    def sampled(self, steps: int) -> list[Point]:
+        """Sample each knot span for outline tests only. The backend uses the poles."""
+        from ezdxf.math import BSpline
+
+        curve = BSpline(self.control_points, order=self.degree + 1, knots=self.knots, weights=self.weights)
+        knots = list(dict.fromkeys(curve.knots()))
+        params = (a + (b - a) * i / steps for a, b in zip(knots, knots[1:]) for i in range(steps))
+        return [(p.x, p.y) for p in curve.points(params)]
+
+
+Entity = Annotated[Union[Line, Arc, Circle, Spline], Field(discriminator="type")]
 
 
 class Loop(_Model):
-    """A closed contour: either a single circle or a chain of lines/arcs end-to-start."""
+    """A closed contour: a single circle or edges joined end-to-start."""
 
     entities: list[Entity] = Field(min_length=1)
 
@@ -86,7 +131,7 @@ class Loop(_Model):
         return self
 
     def area(self) -> float:
-        """Signed area (positive = counter-clockwise); arcs are sampled."""
+        """Signed area (positive = counter-clockwise). Curves are sampled."""
         pts = self.polygon()
         return 0.5 * sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
 
@@ -100,6 +145,8 @@ class Loop(_Model):
                 ]
             if isinstance(e, Line):
                 pts.append(e.start)
+            elif isinstance(e, Spline):
+                pts.extend(e.sampled(arc_steps))
             else:
                 cx, cy = e.center
                 a0 = math.atan2(e.start[1] - cy, e.start[0] - cx)

@@ -2,7 +2,7 @@
 
 Conventions (see ``docs/dxf-conventions.md``):
 
-* Profile geometry: LINE, ARC, CIRCLE, LWPOLYLINE and 2D POLYLINE entities in model space.
+* Profile geometry: LINE, ARC, CIRCLE, ELLIPSE, SPLINE, LWPOLYLINE and 2D POLYLINE entities in model space.
 * Excluded from the profile: dimensions, texts, hatches, and entities on layers containing ``DIM``,
   ``TEXT``, ``HATCH``, ``HIDDEN`` or ``TITLE``, and lines with a hidden/dashed linetype.
 * Axis lines: entities on a layer containing ``AXIS``/``CENTER``/``CENTRE`` or with a
@@ -21,7 +21,7 @@ import warnings
 from collections.abc import Iterable
 from pathlib import Path
 
-from mastercad.core.ir import Arc, Circle, Extrude, Line, Loop, Part, Revolve, Sketch
+from mastercad.core.ir import Arc, Circle, Extrude, Line, Loop, Part, Revolve, Sketch, Spline
 
 _IGNORE_LAYER = re.compile(r"DIM|TEXT|HATCH|HIDDEN|TITLE|BORDER|FRAME", re.I)
 _AXIS_LAYER = re.compile(r"AXIS|CENTER|CENTRE|CL$", re.I)
@@ -32,6 +32,7 @@ _DIM_TEXT = re.compile(r"(?:([A-Za-z_][A-Za-z0-9_]*)\s*=\s*)?<>")
 _UNIT_SCALE = {0: 1.0, 1: 25.4, 2: 304.8, 4: 1.0, 5: 10.0, 6: 1000.0}
 
 DEFAULT_THICKNESS = 10.0
+_JOIN_TOL_MM = 0.01
 
 
 class DXFParseError(ValueError):
@@ -100,9 +101,45 @@ def _flatten(entities: Iterable) -> Iterable:
             yield e
 
 
+def _spline(e, k: float) -> Spline:
+    from ezdxf import DXFError
+    from ezdxf.math import BSpline
+
+    try:
+        if e.dxftype() == "ELLIPSE":
+            ellipse = e.construction_tool()
+            span = ellipse.end_param - ellipse.start_param
+            # Some writers round a full turn up to e.g. 6.2832. Reducing it
+            # modulo tau would leave a tiny arc and could turn a hole into the outline.
+            if math.isclose(span, math.tau, abs_tol=5e-5, rel_tol=0):
+                if abs(span - math.tau) * ellipse.major_axis.magnitude * k <= _JOIN_TOL_MM:
+                    ellipse.end_param = ellipse.start_param + math.tau
+            if ellipse.param_span == 0:
+                raise ValueError("zero span")
+            curve = BSpline.from_ellipse(ellipse)
+        else:
+            if e.dxf.flags & e.PERIODIC:
+                raise ValueError("periodic splines are not supported")
+            # ezdxf also resolves fit-only SPLINEs, including their end tangents.
+            curve = e.construction_tool()
+        points = curve.control_points
+        if not all(math.isclose(p.z * k, points[0].z * k, abs_tol=1e-7, rel_tol=0) for p in points):
+            raise ValueError("the curve must be parallel to the XY plane")
+        return Spline(
+            degree=curve.degree,
+            control_points=[(p.x * k, p.y * k) for p in points],
+            knots=list(curve.knots()),
+            weights=list(curve.weights()) or None,
+        )
+    except (ValueError, ArithmeticError, DXFError) as exc:
+        raise DXFParseError(f"cannot read {e.dxftype()} #{e.dxf.handle}: {exc}") from exc
+
+
 def _seg(e, k: float):
-    """ezdxf LINE/ARC → IR Line/Arc in WCS (x, y), scaled to mm."""
+    """Profile edge in WCS (x, y), scaled to mm."""
     t = e.dxftype()
+    if t in ("ELLIPSE", "SPLINE"):
+        return _spline(e, k)
     if t == "LINE":
         s, en = e.dxf.start, e.dxf.end
         return Line(start=(s.x * k, s.y * k), end=(en.x * k, en.y * k))
@@ -118,12 +155,19 @@ def _seg(e, k: float):
 def _reverse(seg):
     if isinstance(seg, Line):
         return Line(start=seg.end, end=seg.start)
+    if isinstance(seg, Spline):
+        return Spline(
+            degree=seg.degree,
+            control_points=seg.control_points[::-1],
+            knots=[seg.knots[0] + (seg.knots[-1] - u) for u in reversed(seg.knots)],
+            weights=seg.weights[::-1] if seg.weights else None,
+        )
     return Arc(center=seg.center, start=seg.end, end=seg.start, ccw=not seg.ccw)
 
 
-def chain_loops(segments: list, tol: float = 0.01) -> tuple[list[Loop], list]:
-    """Greedy chaining of lines/arcs into closed loops. Returns (loops, leftover segments)."""
-    pool = [s for s in segments if math.dist(s.start, s.end) > tol or isinstance(s, Arc)]
+def chain_loops(segments: list, tol: float = _JOIN_TOL_MM) -> tuple[list[Loop], list]:
+    """Greedy chaining of profile edges. Returns (loops, leftover segments)."""
+    pool = [s for s in segments if not isinstance(s, Line) or math.dist(s.start, s.end) > tol]
     loops: list[Loop] = []
     leftovers: list = []
     while pool:
@@ -146,6 +190,9 @@ def chain_loops(segments: list, tol: float = 0.01) -> tuple[list[Loop], list]:
             for a, b in zip(chain, chain[1:] + chain[:1]):
                 if isinstance(a, Line):
                     fixed.append(Line(start=a.start, end=b.start))
+                elif isinstance(a, Spline):
+                    # A clamped spline interpolates its first and last poles.
+                    fixed.append(a.model_copy(update={"control_points": [*a.control_points[:-1], b.start]}))
                 else:
                     fixed.append(Arc(center=a.center, start=a.start, end=b.start, ccw=a.ccw))
             loops.append(Loop(entities=fixed))
@@ -195,7 +242,7 @@ def parse_dxf(path: str | Path, thickness: float | None = None, layer: str | Non
     _read_dimensions(msp, k, params)
 
     segments, circles, axes = [], [], []
-    for e in _flatten(msp.query("LINE ARC CIRCLE LWPOLYLINE POLYLINE")):
+    for e in _flatten(msp.query("LINE ARC CIRCLE ELLIPSE SPLINE LWPOLYLINE POLYLINE")):
         lay = e.dxf.get("layer", "0")
         if layer and lay != layer:
             continue

@@ -66,6 +66,74 @@
       "title": "Arc",
       "type": "object"
     },
+    "CenterHoles": {
+      "additionalProperties": false,
+      "description": "GOST 14034-74 center holes (Form A or Form B) on left, right, or both shaft ends.",
+      "properties": {
+        "type": {
+          "const": "center_holes",
+          "default": "center_holes",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "default": "",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "const": "cut",
+          "default": "cut",
+          "title": "Operation",
+          "type": "string"
+        },
+        "form": {
+          "default": "B",
+          "enum": [
+            "A",
+            "B"
+          ],
+          "title": "Form",
+          "type": "string"
+        },
+        "d": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 1.6,
+          "title": "D"
+        },
+        "ends": {
+          "default": "both",
+          "enum": [
+            "both",
+            "left",
+            "right"
+          ],
+          "title": "Ends",
+          "type": "string"
+        },
+        "total_length": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 180.0,
+          "title": "Total Length"
+        }
+      },
+      "title": "CenterHoles",
+      "type": "object"
+    },
     "Circle": {
       "additionalProperties": false,
       "properties": {
@@ -208,6 +276,197 @@
       "title": "Extrude",
       "type": "object"
     },
+    "HelicalFlutes": {
+      "additionalProperties": false,
+      "description": "Helical cutting flutes with cylindrical land, 2-stage relief (12\u00b0/30\u00b0), R0.5 root, and smooth runout.",
+      "properties": {
+        "type": {
+          "const": "helical_flutes",
+          "default": "helical_flutes",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "default": "",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "const": "cut",
+          "default": "cut",
+          "title": "Operation",
+          "type": "string"
+        },
+        "count": {
+          "default": 4,
+          "maximum": 24,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "length": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 60.0,
+          "title": "Length"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 5.0,
+          "title": "Depth"
+        },
+        "r_outer": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 10.0,
+          "title": "R Outer"
+        },
+        "helix_angle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 20.0,
+          "title": "Helix Angle"
+        },
+        "pitch_mm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pitch Mm"
+        },
+        "land_width": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0.5,
+          "title": "Land Width"
+        },
+        "primary_relief_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 12.0,
+          "title": "Primary Relief Deg"
+        },
+        "primary_relief_width": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 1.5,
+          "title": "Primary Relief Width"
+        },
+        "secondary_relief_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 30.0,
+          "title": "Secondary Relief Deg"
+        },
+        "root_fillet_r": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0.5,
+          "title": "Root Fillet R"
+        },
+        "hand": {
+          "default": "right",
+          "enum": [
+            "right",
+            "left"
+          ],
+          "title": "Hand",
+          "type": "string"
+        },
+        "x_start": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 0.0,
+          "title": "X Start"
+        },
+        "runout": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Runout"
+        }
+      },
+      "title": "HelicalFlutes",
+      "type": "object"
+    },
     "Line": {
       "additionalProperties": false,
       "properties": {
@@ -255,7 +514,7 @@
     },
     "Loop": {
       "additionalProperties": false,
-      "description": "A closed contour: either a single circle or a chain of lines/arcs end-to-start.",
+      "description": "A closed contour: a single circle or edges joined end-to-start.",
       "properties": {
         "entities": {
           "items": {
@@ -263,7 +522,8 @@
               "mapping": {
                 "arc": "#/$defs/Arc",
                 "circle": "#/$defs/Circle",
-                "line": "#/$defs/Line"
+                "line": "#/$defs/Line",
+                "spline": "#/$defs/Spline"
               },
               "propertyName": "type"
             },
@@ -276,6 +536,9 @@
               },
               {
                 "$ref": "#/$defs/Circle"
+              },
+              {
+                "$ref": "#/$defs/Spline"
               }
             ]
           },
@@ -288,6 +551,115 @@
         "entities"
       ],
       "title": "Loop",
+      "type": "object"
+    },
+    "MorseTang": {
+      "additionalProperties": false,
+      "description": "Morse taper flat tang (GOST 25557 / DIN 228) with domed 8\u00b0+R1.6 tip and R6 concave shoulders.",
+      "properties": {
+        "type": {
+          "const": "morse_tang",
+          "default": "morse_tang",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "default": "",
+          "title": "Id",
+          "type": "string"
+        },
+        "operation": {
+          "const": "cut",
+          "default": "cut",
+          "title": "Operation",
+          "type": "string"
+        },
+        "thickness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 6.3,
+          "title": "Thickness"
+        },
+        "start_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 164.0,
+          "title": "Start X"
+        },
+        "length": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 16.0,
+          "title": "Length"
+        },
+        "r_cone": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 6.75,
+          "title": "R Cone"
+        },
+        "shoulder_radius": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 6.0,
+          "title": "Shoulder Radius"
+        },
+        "end_radius": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 1.6,
+          "title": "End Radius"
+        },
+        "end_angle_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "default": 8.0,
+          "title": "End Angle Deg"
+        }
+      },
+      "title": "MorseTang",
       "type": "object"
     },
     "Revolve": {
@@ -418,6 +790,72 @@
       ],
       "title": "Sketch",
       "type": "object"
+    },
+    "Spline": {
+      "additionalProperties": false,
+      "description": "Clamped B-spline, with repeated knots and optional rational weights.",
+      "properties": {
+        "type": {
+          "const": "spline",
+          "default": "spline",
+          "title": "Type",
+          "type": "string"
+        },
+        "degree": {
+          "maximum": 25,
+          "minimum": 1,
+          "title": "Degree",
+          "type": "integer"
+        },
+        "control_points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Control Points",
+          "type": "array"
+        },
+        "knots": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Knots",
+          "type": "array"
+        },
+        "weights": {
+          "anyOf": [
+            {
+              "items": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weights"
+        }
+      },
+      "required": [
+        "degree",
+        "control_points",
+        "knots"
+      ],
+      "title": "Spline",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -461,7 +899,10 @@
       "items": {
         "discriminator": {
           "mapping": {
+            "center_holes": "#/$defs/CenterHoles",
             "extrude": "#/$defs/Extrude",
+            "helical_flutes": "#/$defs/HelicalFlutes",
+            "morse_tang": "#/$defs/MorseTang",
             "revolve": "#/$defs/Revolve"
           },
           "propertyName": "type"
@@ -472,6 +913,15 @@
           },
           {
             "$ref": "#/$defs/Revolve"
+          },
+          {
+            "$ref": "#/$defs/HelicalFlutes"
+          },
+          {
+            "$ref": "#/$defs/MorseTang"
+          },
+          {
+            "$ref": "#/$defs/CenterHoles"
           }
         ]
       },

@@ -14,6 +14,20 @@ def build(part, **kw):
     return app, backend, backend.build(part)
 
 
+def test_spline_is_reported_before_opening_a_sketch(tmp_path):
+    import ezdxf
+
+    doc = ezdxf.new(units=4)
+    doc.modelspace().add_ellipse((0, 0), (4, 0), 0.5)
+    path = tmp_path / "ellipse.dxf"
+    doc.saveas(path)
+    app, _, res = build(parse_dxf(path))
+    assert not res.ok
+    assert res.errors[0].feature_id == "base"
+    assert "CadQuery" in res.summary()
+    assert not app.calls("InsertSketch")
+
+
 def test_plate_calls(plate_json):
     app, backend, res = build(Part.from_json(plate_json))
     assert res.ok, res.summary()

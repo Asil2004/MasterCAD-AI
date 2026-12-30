@@ -31,6 +31,7 @@ from mastercad.core.ir import (
     Part,
     Revolve,
     Sketch,
+    Spline,
 )
 
 MM = 0.001  # SolidWorks API works in metres
@@ -134,6 +135,8 @@ class SolidWorksBackend(Backend):
         plane.Select2(False, 0)
 
     def _sketch(self, sketch: Sketch, part: Part, axis=None):
+        if any(isinstance(e, Spline) for loop in sketch.loops for e in loop.entities):
+            raise ValueError("spline profiles require the CadQuery backend")
         self._select_plane(sketch, part)
         mgr = self.doc.SketchManager
         mgr.InsertSketch(True)
