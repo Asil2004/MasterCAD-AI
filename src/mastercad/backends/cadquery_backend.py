@@ -1,10 +1,12 @@
 """CadQuery (OpenCASCADE) backend — the reference backend, runs on any OS."""
 from __future__ import annotations
 
+from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 from mastercad.backends.base import Backend, BuildResult, FeatureError
-from mastercad.core.ir import Arc, Circle, Line, Loop, Part, Revolve, Sketch
+from mastercad.core.ir import Arc, Circle, Line, Loop, Part, Revolve, Sketch, Spline
 
 
 def _cq():
@@ -32,6 +34,31 @@ class CadQueryBackend(Backend):
             pl = cq.Plane(origin=pl.origin + pl.zDir * off, xDir=pl.xDir, normal=pl.zDir)
         return pl
 
+    def _spline_edges(self, spline: Spline, world):
+        # Edge.makeSpline interpolates points. Here they are poles, not points on the curve.
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge
+        from OCP.Geom import Geom_BSplineCurve
+        from OCP.TColgp import TColgp_Array1OfPnt
+        from OCP.TColStd import TColStd_Array1OfInteger, TColStd_Array1OfReal
+
+        n = len(spline.control_points)
+        poles = TColgp_Array1OfPnt(1, n)
+        weights = TColStd_Array1OfReal(1, n)
+        for i, point in enumerate(spline.control_points, 1):
+            poles.SetValue(i, world(point).toPnt())
+            weights.SetValue(i, spline.weights[i - 1] if spline.weights else 1.0)
+        counts = Counter(spline.knots)
+        knots = TColStd_Array1OfReal(1, len(counts))
+        mults = TColStd_Array1OfInteger(1, len(counts))
+        for i, (knot, count) in enumerate(counts.items(), 1):
+            knots.SetValue(i, knot)
+            mults.SetValue(i, count)
+        curve = Geom_BSplineCurve(poles, weights, knots, mults, spline.degree)
+        # Keep knot spans as exact edges. Integrating a whole rational ellipse
+        # as one edge can give a wrong solid volume even when the wire is valid.
+        for start, end in pairwise(counts):
+            yield self.cq.Edge(BRepBuilderAPI_MakeEdge(curve, start, end).Edge())
+
     def _wire(self, loop: Loop, pl):
         cq = self.cq
 
@@ -46,6 +73,8 @@ class CadQueryBackend(Backend):
                 edges.append(cq.Edge.makeLine(w(e.start), w(e.end)))
             elif isinstance(e, Arc):
                 edges.append(cq.Edge.makeThreePointArc(w(e.start), w(e.midpoint()), w(e.end)))
+            elif isinstance(e, Spline):
+                edges.extend(self._spline_edges(e, w))
         return cq.Wire.assembleEdges(edges)
 
     def _pending(self, sketch: Sketch, part: Part):

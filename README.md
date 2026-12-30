@@ -29,6 +29,7 @@ editable instead of producing a dead mesh.
 | Capability | Status |
 |---|---|
 | DXF → 3D without any API key (lines, arcs, circles, polylines with bulges, units) | ✅ works |
+| DXF ellipses, elliptical arcs and clamped splines | CadQuery only, see [DXF conventions](docs/dxf-conventions.md) |
 | Extrude of the main outline, through-cuts for holes / slots / windows | ✅ works |
 | Turned parts: half profile + axis line → revolve | ✅ works |
 | `NAME=value` texts in the DXF → named parameters | ✅ works |

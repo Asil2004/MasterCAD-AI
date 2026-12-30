@@ -42,6 +42,44 @@ def test_step_roundtrip(tmp_path, plate_json):
     assert (tmp_path / "plate.step").read_text().startswith("ISO-10303-21")
 
 
+def test_spline_edge_step_roundtrip(tmp_path):
+    import ezdxf
+
+    doc = ezdxf.new(units=4)
+    msp = doc.modelspace()
+    msp.add_line((0, 0), (12, 0))
+    # The middle pole is off the curve. Interpolating it would double the height.
+    msp.add_open_spline([(0, 0), (6, 6), (12, 0)], degree=2)
+    path = tmp_path / "arch.dxf"
+    doc.saveas(path)
+    part = Part.from_json(parse_dxf(path, thickness=3).to_json())
+    backend = get_backend("cadquery")
+    res = backend.build(part)
+    assert res.ok, res.summary()
+    shape = cq.importers.importStep(backend.export(tmp_path / "arch.step")).val()
+    assert shape.isValid()
+    assert shape.BoundingBox().ylen == pytest.approx(3, abs=1e-5)
+    # x = 12t, y = 12t(1-t). Integral y dx = 24 mm².
+    assert shape.Volume() == pytest.approx(72, rel=1e-5)
+
+
+@pytest.mark.parametrize("end", [math.tau, 6.2832])
+def test_ellipse_with_elliptical_cut(tmp_path, end):
+    import ezdxf
+
+    doc = ezdxf.new(units=4)
+    doc.modelspace().add_ellipse((1, 2), (12, 0), 0.5, end_param=end)
+    doc.modelspace().add_ellipse((1, 2), (0, 3), 0.5)
+    path = tmp_path / "washer.dxf"
+    doc.saveas(path)
+    backend = get_backend("cadquery")
+    res = backend.build(parse_dxf(path, thickness=2))
+    assert res.ok, res.summary()
+    shape = cq.importers.importStep(backend.export(tmp_path / "washer.step")).val()
+    assert shape.isValid()
+    assert shape.Volume() == pytest.approx(2 * math.pi * (12 * 6 - 3 * 1.5), rel=1e-4)
+
+
 def test_stl_and_bad_format(tmp_path, plate_json):
     backend = get_backend("cadquery")
     backend.build(Part.from_json(plate_json))

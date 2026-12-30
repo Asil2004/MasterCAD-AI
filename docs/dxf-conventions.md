@@ -5,10 +5,14 @@ They are implemented in `src/mastercad/parsers/dxf.py`.
 
 ## Geometry that is used
 
-* `LINE`, `ARC`, `CIRCLE`, `LWPOLYLINE` (including bulge arcs) and 2D `POLYLINE` in model space.
+* `LINE`, `ARC`, `CIRCLE`, `ELLIPSE`, `SPLINE`, `LWPOLYLINE` (including bulge arcs) and 2D `POLYLINE` in model space.
 * Units come from `$INSUNITS` (inch, foot, mm, cm, m); unit-less drawings are treated as millimetres.
-* Lines and arcs are chained into closed loops (end points within 0.01 mm are joined; segments may be
-  drawn in any direction). Open chains are ignored and reported as a note.
+* Profile edges may be drawn in either direction. End points within 0.01 mm are joined to form
+  closed loops. Open chains are ignored and reported as a note.
+* Use **CadQuery** for ellipses, elliptical arcs and splines. Ellipses become rational quadratic
+  splines. For a spline drawn with fit points, ezdxf computes the control points first.
+  Curves must lie in a plane parallel to XY. Periodic or unclamped splines raise a parse error.
+  Put unsupported construction geometry on a separate layer and select the profile with `--layer`.
 
 ## Geometry that is ignored
 

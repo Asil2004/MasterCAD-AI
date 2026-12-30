@@ -3,12 +3,28 @@ import math
 import pytest
 from pydantic import ValidationError
 
-from mastercad.core import Arc, Circle, Extrude, Line, Loop, Part, Sketch, json_schema
+from mastercad.core import Arc, Circle, Extrude, Line, Loop, Part, Sketch, Spline, json_schema
 
 
 def square(size=10.0):
     p = [(0, 0), (size, 0), (size, size), (0, size)]
     return Loop(entities=[Line(start=a, end=b) for a, b in zip(p, p[1:] + p[:1])])
+
+
+@pytest.mark.parametrize("changes", [
+    {"weights": [1, 0, 1]},
+    {"weights": [1, math.inf, 1]},
+    {"weights": [1, 1]},
+    {"knots": [0, 0, 0, 1, 1]},
+    {"knots": [0, 0, 0, 1, 0, 1]},
+    {"knots": [0, 0, 1, 2, 2, 2]},
+    {"degree": 1, "control_points": [(0, 0), (1, 0), (1, 1), (0, 1)], "knots": [0, 0, 1, 1, 2, 2]},
+    {"degree": 3},
+])
+def test_invalid_spline(changes):
+    data = dict(degree=2, control_points=[(0, 0), (1, 2), (3, 0)], knots=[0, 0, 0, 1, 1, 1])
+    with pytest.raises(ValidationError):
+        Spline(**(data | changes))
 
 
 def test_roundtrip(plate_json):

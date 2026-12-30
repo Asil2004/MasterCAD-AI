@@ -10,6 +10,7 @@ from mastercad.core.ir import (
     Part,
     Revolve,
     Sketch,
+    Spline,
     json_schema,
 )
 
@@ -24,5 +25,6 @@ __all__ = [
     "Part",
     "Revolve",
     "Sketch",
+    "Spline",
     "json_schema",
 ]

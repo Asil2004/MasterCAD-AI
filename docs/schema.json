@@ -514,7 +514,7 @@
     },
     "Loop": {
       "additionalProperties": false,
-      "description": "A closed contour: either a single circle or a chain of lines/arcs end-to-start.",
+      "description": "A closed contour: a single circle or edges joined end-to-start.",
       "properties": {
         "entities": {
           "items": {
@@ -522,7 +522,8 @@
               "mapping": {
                 "arc": "#/$defs/Arc",
                 "circle": "#/$defs/Circle",
-                "line": "#/$defs/Line"
+                "line": "#/$defs/Line",
+                "spline": "#/$defs/Spline"
               },
               "propertyName": "type"
             },
@@ -535,6 +536,9 @@
               },
               {
                 "$ref": "#/$defs/Circle"
+              },
+              {
+                "$ref": "#/$defs/Spline"
               }
             ]
           },
@@ -785,6 +789,72 @@
         "loops"
       ],
       "title": "Sketch",
+      "type": "object"
+    },
+    "Spline": {
+      "additionalProperties": false,
+      "description": "Clamped B-spline, with repeated knots and optional rational weights.",
+      "properties": {
+        "type": {
+          "const": "spline",
+          "default": "spline",
+          "title": "Type",
+          "type": "string"
+        },
+        "degree": {
+          "maximum": 25,
+          "minimum": 1,
+          "title": "Degree",
+          "type": "integer"
+        },
+        "control_points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Control Points",
+          "type": "array"
+        },
+        "knots": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Knots",
+          "type": "array"
+        },
+        "weights": {
+          "anyOf": [
+            {
+              "items": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weights"
+        }
+      },
+      "required": [
+        "degree",
+        "control_points",
+        "knots"
+      ],
+      "title": "Spline",
       "type": "object"
     }
   },
